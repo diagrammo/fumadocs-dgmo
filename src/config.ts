@@ -67,6 +67,7 @@ export function withDgmo(
   // accepts. The user can still override via `options.dgmo.mdx = false`.
   const dgmoOptions: DgmoOptions = { mdx: true, ...options.dgmo };
   noticeRenderClientRequired(dgmoOptions);
+  noticeFoldClientRequired(dgmoOptions);
   const remarkInstance: RemarkPlugin = [remarkDgmo, dgmoOptions];
 
   const existing = mdxOptions['remarkPlugins'];
@@ -125,6 +126,27 @@ function noticeRenderClientRequired(dgmoOptions: DgmoOptions): void {
 /** Test seam: reset the once-per-process notice. */
 export function resetRenderClientNotice(): void {
   noticed = false;
+}
+
+let foldNoticed = false;
+
+/**
+ * Same silence, same fix as the render notice: `fold: true` makes the build
+ * mark foldable diagrams, but only `<DgmoFoldClient />` loads the script that
+ * acts on a click, and this function cannot mount it.
+ */
+function noticeFoldClientRequired(dgmoOptions: DgmoOptions): void {
+  if (foldNoticed) return;
+  if (dgmoOptions.fold !== true) return;
+  foldNoticed = true;
+  console.info(
+    '[fumadocs-dgmo] Folding in the page is on. Mount `<DgmoFoldClient />` from `fumadocs-dgmo/client-fold` in app/layout.tsx, beside `<DgmoClient />` — without it the fold toggles are drawn but do nothing.'
+  );
+}
+
+/** Test seam: reset the once-per-process fold notice. */
+export function resetFoldClientNotice(): void {
+  foldNoticed = false;
 }
 
 function isDgmoEntry(entry: unknown): boolean {

@@ -32,6 +32,27 @@ describe('fumadocs-dgmo built artifacts', () => {
     }
   });
 
+  // Fold in the page is opt-in (#1741): the default client path must not
+  // name the fold script, so a bundler never reaches the renderer's chunks.
+  it('only the opt-in fold client names client-fold.js', () => {
+    const fold = readFileSync(
+      require.resolve('fumadocs-dgmo/client-fold'),
+      'utf8'
+    );
+    // remark-dgmo is inlined into client entries, so the dynamic import
+    // points at a chunk named after the fold script.
+    expect(fold).toMatch(/import\(["']\.\/client-fold-[^"']+\.js["']\)/);
+    expect(fold.startsWith("'use client'")).toBe(true);
+    for (const spec of [
+      'fumadocs-dgmo',
+      'fumadocs-dgmo/config',
+      'fumadocs-dgmo/client',
+    ]) {
+      const body = readFileSync(require.resolve(spec), 'utf8');
+      expect(body, spec).not.toContain('client-fold');
+    }
+  });
+
   it('the built client bundle carries the "use client" directive', () => {
     // tsup banner injects this; without it Next's app router will refuse
     // to mount the component as a Client Component.

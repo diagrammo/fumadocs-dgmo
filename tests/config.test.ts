@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import remarkDgmo from 'remark-dgmo';
-import { withDgmo, resetRenderClientNotice } from '../src/config.ts';
+import {
+  withDgmo,
+  resetRenderClientNotice,
+  resetFoldClientNotice,
+} from '../src/config.ts';
 
 function unwrap(plugin: unknown): unknown {
   return Array.isArray(plugin) ? plugin[0] : plugin;
@@ -119,6 +123,37 @@ describe('refresh: render notice', () => {
     withDgmo({}, { dgmo: { liveLink: { refresh: 'render' } } });
     withDgmo({}, { dgmo: { liveLink: { refresh: 'render' } } });
     expect(info).toHaveBeenCalledOnce();
+    info.mockRestore();
+  });
+});
+
+/**
+ * Fold in the page is opt-in (#1741): `fold` reaches remark-dgmo untouched,
+ * is never forced on, and the second half (the component) is announced once.
+ */
+describe('fold: true', () => {
+  beforeEach(() => {
+    resetFoldClientNotice();
+  });
+
+  it('does not force fold on by default, and says nothing', () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const plugins = withDgmo()['remarkPlugins'] as unknown[];
+    expect(pluginOpts(plugins[0])).not.toHaveProperty('fold');
+    expect(info).not.toHaveBeenCalled();
+    info.mockRestore();
+  });
+
+  it('passes fold: true to remark-dgmo and names the component', () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const plugins = withDgmo({}, { dgmo: { fold: true } })[
+      'remarkPlugins'
+    ] as unknown[];
+    expect(pluginOpts(plugins[0])?.['fold']).toBe(true);
+    expect(info).toHaveBeenCalledOnce();
+    const message = String(info.mock.calls[0]?.[0]);
+    expect(message).toContain('DgmoFoldClient');
+    expect(message).toContain('fumadocs-dgmo/client-fold');
     info.mockRestore();
   });
 });

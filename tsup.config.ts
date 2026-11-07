@@ -35,6 +35,7 @@ export default defineConfig([
     entry: {
       'fumadocs-client': 'src/fumadocs-client.tsx',
       'fumadocs-render-client': 'src/fumadocs-render-client.tsx',
+      'fumadocs-fold-client': 'src/fumadocs-fold-client.tsx',
     },
     format: ['esm'],
     // Use the build-only tsconfig (rootDir: ./src, no tests/) so tsc's

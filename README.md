@@ -173,6 +173,35 @@ Set the option without mounting the component and your build says so, once, nami
 
 ⚠️ If your site sets a Content-Security-Policy it must allow `connect-src https://api.diagrammo.app`, or the baked diagram renders and simply never updates.
 
+## Folding in the page
+
+Mindmap, org, sitemap, group, section and note folds can be opened and closed
+by a reader. This is off by default. Turn it on in two steps that are one
+decision:
+
+```ts
+// source.config.ts
+mdxOptions: withDgmo({}, { dgmo: { fold: true } }),
+```
+
+```tsx
+// app/layout.tsx — beside <DgmoClient />
+import { DgmoFoldClient } from 'fumadocs-dgmo/client-fold';
+```
+
+Set the option without mounting the component and your build says so, once. A
+click or Enter on a toggle draws that diagram again with the fold flipped, for
+that reader only; nothing is saved.
+
+The cost lands on your build. The fold script loads dgmo's renderer on the
+first fold, so a reader who never folds downloads none of it, but the bundler
+emits the renderer's chunks into the build output anyway. Measured on
+astro-dgmo's fixture (2026-11-07): about 2 KB more eager JS gzipped, and 197 JS
+chunks instead of 3.
+
+With `fold` off, a folded thing still shows its collapse bar, but no toggle
+looks clickable.
+
 ## Working reference site
 
 [`tests/fixture/`](./tests/fixture/) is a complete minimal Fumadocs site running this wrapper. Copy [`tests/fixture/source.config.ts`](./tests/fixture/source.config.ts) and [`tests/fixture/app/layout.tsx`](./tests/fixture/app/layout.tsx) as templates for your own site.
