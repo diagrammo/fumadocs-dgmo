@@ -5,7 +5,7 @@ Releases before 0.7.0 are documented at
 
 ## 0.9.21
 
-- **A reader can fold and unfold a diagram in the page, with `fold: true`.** Mindmap, org, sitemap, group, section and note toggles open and close for that reader only; nothing is saved. Folding is off by default, and a site that leaves it off ships the same client bytes as before. The README's *Folding in the page* says what it costs a build. Needs `remark-dgmo` 0.17.5 or later. The layout also renders `DgmoFoldClient` from `fumadocs-dgmo/client-fold` beside `<DgmoClient />`.
+- **A reader can fold and unfold a diagram in the page, with `fold: true`.** Mindmap, org, sitemap, group, section and note toggles open and close for that reader only; nothing is saved. Folding is off by default, and a site that leaves it off ships the same client bytes as before. The README's _Folding in the page_ says what it costs a build. Needs `remark-dgmo` 0.17.5 or later. The layout also renders `DgmoFoldClient` from `fumadocs-dgmo/client-fold` beside `<DgmoClient />`.
 
 ## 0.9.8
 
