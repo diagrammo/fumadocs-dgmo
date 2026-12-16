@@ -34,6 +34,19 @@ updates:
     ignore:
       - dependency-name: '@diagrammo/*'
       - dependency-name: '*-dgmo'
+      # knip 6.49+ needs oxc-parser 0.160+, whose native binary dies with
+      # SIGILL (illegal instruction) on anchor's CPU, which has no AVX2. The
+      # pre-push gate runs knip. package.json pins it exactly, at 6.48.0, the
+      # newest that runs there, as dgmo does (diagrammo/diagrammo#3078).
+      - dependency-name: 'knip'
+      # TypeScript 7 ships no JavaScript compiler API, which tsup's declaration
+      # bundler and typescript-eslint both load (diagrammo/diagrammo#2761).
+      - dependency-name: 'typescript'
+        versions: ['>=7.0.0']
+      # fumadocs-mdx is a peer dependency (^15) as well as a dev one; a 16 here
+      # would test a version users may not have (diagrammo/diagrammo#3092).
+      - dependency-name: 'fumadocs-mdx'
+        versions: ['>=16.0.0']
     groups:
       npm-minor-patch:
         applies-to: version-updates

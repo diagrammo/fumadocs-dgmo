@@ -46,6 +46,19 @@ describe('Dependabot npm version updates', () => {
     expect(types.sort()).toEqual(['minor', 'patch']);
   });
 
+  // TypeScript 7 ships no JavaScript compiler API, which tsup's declaration
+  // bundler loads (diagrammo/diagrammo#2761). fumadocs-mdx is also a peer
+  // dependency on ^15, so a dev copy on 16 would test an unsupported version
+  // (diagrammo/diagrammo#3092).
+  it('never proposes a major the build or the peer range cannot take', () => {
+    const ignores = (name: string, range: string) =>
+      new RegExp(
+        `- dependency-name: ['"]${name}['"]\\s*\\n\\s*versions: \\['${range}'\\]`
+      ).test(npmEntry());
+    expect(ignores('typescript', '>=7\\.0\\.0'), 'typescript').toBe(true);
+    expect(ignores('fumadocs-mdx', '>=16\\.0\\.0'), 'fumadocs-mdx').toBe(true);
+  });
+
   it('merges that group only after the lockfile age check', () => {
     const wf = read('.github/workflows/dependabot-automerge.yml');
     expect(wf).toContain('npm-minor-patch group');
