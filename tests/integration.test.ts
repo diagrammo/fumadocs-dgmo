@@ -98,6 +98,11 @@ describe('fumadocs-dgmo built artifacts', () => {
   });
 });
 
+/** What this test reads back from the fixture's resolved config. */
+interface ResolvedSource {
+  mdxOptions: { remarkPlugins: [unknown, Record<string, unknown>][] };
+}
+
 describe('tests/fixture/source.config.ts (withDgmo integration)', () => {
   it('exports a resolved config with remarkDgmo wired into mdxOptions', async () => {
     // Indirect through a variable so tsc doesn't try to statically resolve
@@ -106,19 +111,19 @@ describe('tests/fixture/source.config.ts (withDgmo integration)', () => {
     // warnings when surfaced through a typechecked test file. Vitest's
     // runtime ESM loader still resolves the literal string just fine.
     const fixturePath = './fixture/source.config.ts';
-    const mod = (await import(fixturePath)) as { default: any };
-    const resolved = (await mod.default) as Record<string, any>;
+    const mod = (await import(fixturePath)) as {
+      default: Promise<ResolvedSource>;
+    };
+    const resolved = await mod.default;
 
     expect(resolved['mdxOptions']).toBeDefined();
-    const plugins = resolved['mdxOptions'].remarkPlugins as unknown[];
+    const plugins = resolved['mdxOptions'].remarkPlugins;
     expect(Array.isArray(plugins)).toBe(true);
     expect(plugins.length).toBeGreaterThanOrEqual(1);
 
     const first = plugins[0];
     const plugin = Array.isArray(first) ? first[0] : first;
-    const opts = Array.isArray(first)
-      ? (first[1] as Record<string, unknown>)
-      : undefined;
+    const opts = Array.isArray(first) ? first[1] : undefined;
 
     expect(plugin).toBe(remarkDgmo);
     // Without `mdx: true`, fumadocs-mdx rejects the raw html nodes

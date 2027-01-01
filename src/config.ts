@@ -70,7 +70,8 @@ export function withDgmo(
   noticeFoldClientRequired(dgmoOptions);
   const remarkInstance: RemarkPlugin = [remarkDgmo, dgmoOptions];
 
-  const existing = mdxOptions['remarkPlugins'];
+  const { remarkPlugins: existing }: { remarkPlugins?: RemarkPluginsField } =
+    mdxOptions;
 
   // Already wired — bail early. Identity match doesn't survive across
   // calls (we construct a new tuple each time), so we check by reference
@@ -80,7 +81,7 @@ export function withDgmo(
   }
 
   if (typeof existing === 'function') {
-    const userFn = existing as RemarkPluginsFn;
+    const userFn = existing;
     return {
       ...mdxOptions,
       remarkPlugins: (defaults: RemarkPluginsArray) => {
